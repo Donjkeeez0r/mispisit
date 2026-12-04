@@ -36,7 +36,7 @@ SalesDrive — учебная система геймификации отдел
 ```text
 Репозиторий: https://github.com/Donjkeeez0r/mispisit
 Ветка: lab7
-Pull Request: [вставить ссылку после создания PR]
+Pull Request: https://github.com/Donjkeeez0r/mispisit/pull/7
 Образ: donjkeeez0r/mispisit-lab1:0.0.7
 Адрес: http://localhost:8080
 ```
