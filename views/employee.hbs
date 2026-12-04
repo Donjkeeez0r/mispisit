@@ -1,10 +1,12 @@
 {{> header}}
+
 <nav aria-label="breadcrumb">
   <ol class="breadcrumb">
     <li class="breadcrumb-item"><a href="/leaderboard">Рейтинг</a></li>
     <li class="breadcrumb-item active" aria-current="page">{{employee.name}}</li>
   </ol>
 </nav>
+
 <div class="card shadow-sm mb-4">
   <div class="card-body">
     <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
@@ -13,23 +15,39 @@
         <span class="badge text-bg-primary">Уровень {{employee.level}}</span>
         <span class="text-muted ms-2">{{employee.xp}} XP</span>
       </div>
-      <a href="/events/new?employeeId={{employee.id}}" class="btn btn-primary">Начислить опыт</a>
+      <a href="/events/new?employeeId={{employee.id}}" class="btn btn-primary">
+        Начислить опыт
+      </a>
     </div>
+
     <div class="mt-3">
       <div class="d-flex justify-content-between small text-muted mb-1">
-        <span>Прогресс уровня</span><span>до следующего уровня {{employee.toNext}} XP</span>
+        <span>Прогресс уровня</span>
+        <span>до следующего уровня {{employee.toNext}} XP</span>
       </div>
-      <div class="progress" role="progressbar" aria-valuenow="{{employee.progress}}" aria-valuemin="0"
-        aria-valuemax="100" style="height: 14px">
+      <div class="progress" role="progressbar"
+           aria-valuenow="{{employee.progress}}" aria-valuemin="0"
+           aria-valuemax="100" style="height: 14px">
         <div class="progress-bar bg-success" style="width: {{employee.progress}}%"></div>
       </div>
     </div>
   </div>
 </div>
+
 <div class="card shadow-sm">
   <div class="card-header bg-white">
     <h2 class="h5 mb-0">История начислений</h2>
+
+    {{#if employee.history.length}}
+    <div class="mt-3 mb-2">
+      <label for="crm-search" class="form-label">Поиск по ID события</label>
+      <input id="crm-search" type="search" class="form-control"
+             placeholder="Например, LAB6-CHECK-001"
+             aria-controls="history-rows">
+    </div>
+    {{/if}}
   </div>
+
   <div class="table-responsive">
     <table class="table align-middle mb-0">
       <thead class="table-light">
@@ -41,9 +59,9 @@
           <th class="text-end">Опыт</th>
         </tr>
       </thead>
-      <tbody>
+      <tbody id="history-rows">
         {{#each employee.history}}
-        <tr>
+        <tr data-crm-id="{{crmId}}">
           <td>{{date}}</td>
           <td>{{label}}</td>
           <td><code>{{crmId}}</code></td>
@@ -55,8 +73,41 @@
           <td colspan="5" class="text-center text-muted py-4">Начислений пока нет</td>
         </tr>
         {{/each}}
+
+        <tr id="history-no-matches" hidden>
+          <td colspan="5" class="text-center text-muted py-4">Начисления не найдены</td>
+        </tr>
       </tbody>
     </table>
   </div>
 </div>
+
+<script>
+  const searchInput = document.getElementById('crm-search');
+
+  if (searchInput) {
+    const rows = document.querySelectorAll('#history-rows tr[data-crm-id]');
+    const noMatchesRow = document.getElementById('history-no-matches');
+
+    function filterHistory() {
+      const query = searchInput.value.trim().toUpperCase();
+      let matchCount = 0;
+
+      for (const row of rows) {
+        const matches = row.dataset.crmId.toUpperCase().includes(query);
+        row.hidden = !matches;
+
+        if (matches) {
+          matchCount++;
+        }
+      }
+
+      noMatchesRow.hidden = matchCount > 0;
+    }
+
+    searchInput.addEventListener('input', filterHistory);
+    filterHistory();
+  }
+</script>
+
 {{> footer}}
